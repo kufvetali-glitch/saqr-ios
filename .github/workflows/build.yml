@@ -1,0 +1,48 @@
+name: build
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: build, cancel-in-progress: true }
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: Vendor, key: "vendor-${{ hashFiles('Tools/vendor.sh', 'Tools/ffmpeg-parts.sh') }}" }
+      - name: Libraries
+        run: mkdir -p out && ([ -d Vendor/ffmpeg/iphonesimulator/lib ] || Tools/vendor.sh > out/vendor.log 2>&1 || (tail -60 out/vendor.log; exit 1))
+      - name: Project
+        run: (which xcodegen || brew install -q xcodegen) && xcodegen -q && xcodebuild -version
+      - name: Build for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Saqr.xcodeproj -scheme Saqr -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO > out/sim.log 2>&1 || { grep -E "error:|warning: unre|Undefined|ld:" out/sim.log | sort -u | tee out/errors.txt; exit 1; }
+      - name: Test on an iPhone simulator
+        run: |
+          D=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[(k,x) for k in d if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and 'Pro' not in x['name']]; l.sort(key=lambda a:[int(v) for v in a[0].split('iOS-')[1].split('-')]); print(l[-1][1]['udid']); print(l[-1], file=sys.stderr)")
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
+          Tools/files.sh /tmp/srv; python3 Tools/server.py /tmp/srv >/dev/null 2>&1 &
+          xcrun simctl install $D dd/Build/Products/Debug-iphonesimulator/Saqr.app
+          xcrun simctl launch $D app.saqr.ios -selftest -urls "https://www.youtube.com/watch?v=jNQXAC9IVRw,https://www.youtube.com/watch?v=aqz-KE-bpKQ,https://vimeo.com/76979871,http://127.0.0.1:8099/clip.m3u8"
+          for i in $(seq 60); do sleep 2; F=$(xcrun simctl get_app_container $D app.saqr.ios data)/Documents/selftest.txt; tail -1 "$F" 2>/dev/null | grep -q '^end' && break; done; cat "$F" | tee out/selftest.txt
+          Tools/shots.sh $D out/shots
+          xcrun simctl uninstall $D app.saqr.ios
+          xcodebuild test-without-building -project Saqr.xcodeproj -scheme Saqr -destination "id=$D" -derivedDataPath dd -resultBundlePath out/r.xcresult > out/test.log 2>&1; R=$?
+          grep -E "error:|Test Case.*(passed|failed)" out/test.log | tee out/tests.txt
+          xcrun xcresulttool export attachments --path out/r.xcresult --output-path out/flow >/dev/null; rm -rf out/r.xcresult
+          exit $R
+      - name: Build for iPhone
+        if: ${{ !cancelled() }}
+        run: |
+          [ -d Saqr.xcodeproj ] || exit 1
+          xcodebuild build -project Saqr.xcodeproj -scheme Saqr -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO > out/ios.log 2>&1 || { grep -E "error:|Undefined|ld:" out/ios.log | sort -u; exit 1; }
+          mkdir -p ipa/Payload && cp -R dd/Build/Products/Release-iphoneos/Saqr.app ipa/Payload/ && (cd ipa && zip -qry ../out/Saqr.ipa Payload); ls -la out/Saqr.ipa
+      - name: Keep the results
+        if: ${{ !cancelled() }}
+        run: |
+          V=ci-${{ github.run_number }}; (cd out && zip -qr ../results.zip . -x '*.ipa')
+          gh release create $V --prerelease --title "Build ${{ github.run_number }}" --notes "Automatic build" results.zip $(ls out/*.ipa 2>/dev/null)

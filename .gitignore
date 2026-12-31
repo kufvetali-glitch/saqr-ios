@@ -1,0 +1,6 @@
+Vendor/
+Generated/
+*.xcodeproj/
+out/
+__pycache__/
+.DS_Store
