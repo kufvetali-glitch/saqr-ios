@@ -49,7 +49,7 @@ struct Root: View {
         }
         .onChange(of: phase) { v in if v == .active { m.pump() } else { m.persist() } }
         // Says that a download finished, unless something else is open or still arriving.
-        .onReceive(m.ended) { j in if j.state == .done, m.settings.doneWindow, act.sheet == nil, !act.browsing, phase == .active, !m.jobs.contains(where: \.running) { act.open(.done(j.id)) } }
+        .onReceive(m.ended) { j in if j.state == .done, m.settings.doneWindow, act.sheet == nil, !act.browsing, phase != .background, !m.jobs.contains(where: \.running) { act.open(.done(j.id)) } }
         #if DEBUG
         .onAppear { Demo.open(act) }
         #endif

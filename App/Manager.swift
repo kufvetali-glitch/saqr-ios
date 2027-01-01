@@ -349,7 +349,7 @@ import UserNotifications
     }
 
     private func notify(_ j: Job) {
-        guard settings.notify, UIApplication.shared.applicationState != .active else { return }
+        guard settings.notify, UIApplication.shared.applicationState == .background else { return }
         let c = UNMutableNotificationContent(); c.title = j.state == .done ? "اكتمل التحميل" : "تعذّر التحميل"; c.body = j.title; c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: j.id, content: c, trigger: nil))
     }
