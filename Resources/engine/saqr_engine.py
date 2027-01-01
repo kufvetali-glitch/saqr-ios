@@ -172,6 +172,24 @@ def do_read(r):
     return info
 
 
+def do_challenge(r):
+    """Solves the puzzle of YouTube's current player without opening a video. Only the automatic tests use it."""
+    from yt_dlp.extractor.youtube.jsc.provider import JsChallengeRequest, JsChallengeType, NChallengeInput, SigChallengeInput
+    y, log = _ydl(r, [])
+    with y:
+        ie = y.get_info_extractor('Youtube')
+        ie.set_downloader(y)
+        ie.initialize()
+        page = y.urlopen('https://www.youtube.com/iframe_api').read().decode()
+        player = re.search(r'player\\?/([0-9a-fA-F]{8})\\?/', page).group(1)
+        url = f'https://www.youtube.com/s/player/{player}/player_ias.vflset/en_US/base.js'
+        sig = ''.join(chr(i) for i in range(48, 48 + 74))
+        done = ie._jsc_director.bulk_solve([
+            JsChallengeRequest(JsChallengeType.N, NChallengeInput(url, ['ZdZIqFPQK-Ty8wId'])),
+            JsChallengeRequest(JsChallengeType.SIG, SigChallengeInput(url, [sig]))])
+        return {'player': player, 'solved': [x.output.results for _, x in done], 'log': log.lines[-6:] + log.errors}
+
+
 def do_fetch(r):
     """Downloads streams that come in fragments. Each one becomes its own file; the app joins them."""
     done = {}

@@ -31,7 +31,7 @@ jobs:
           xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null
           Tools/files.sh /tmp/srv; python3 Tools/server.py /tmp/srv >/dev/null 2>&1 &
           xcrun simctl install $D dd/Build/Products/Debug-iphonesimulator/Saqr.app
-          xcrun simctl launch $D app.saqr.ios -selftest -urls "https://www.youtube.com/watch?v=jNQXAC9IVRw,https://www.youtube.com/watch?v=aqz-KE-bpKQ,https://vimeo.com/76979871,http://127.0.0.1:8099/clip.m3u8"
+          xcrun simctl launch $D app.saqr.ios -selftest -urls "https://www.youtube.com/watch?v=jNQXAC9IVRw,https://www.youtube.com/watch?v=aqz-KE-bpKQ,https://archive.org/details/BigBuckBunny_124,https://www.dailymotion.com/video/x5kesuj,http://127.0.0.1:8099/clip.m3u8"
           for i in $(seq 60); do sleep 2; F=$(xcrun simctl get_app_container $D app.saqr.ios data)/Documents/selftest.txt; tail -1 "$F" 2>/dev/null | grep -q '^end' && break; done; cat "$F" | tee out/selftest.txt
           Tools/shots.sh $D out/shots
           xcrun simctl uninstall $D app.saqr.ios

@@ -90,6 +90,7 @@ struct Root: View {
         func say(_ s: String) { log.append(s); try? log.joined(separator: "\n").write(to: Disk.documents.appendingPathComponent("selftest.txt"), atomically: true, encoding: .utf8) }
         var t = Date(); func took() -> String { defer { t = Date() }; return String(format: "%.1fs", Date().timeIntervalSince(t)) }
         do { say("engine \(try await m.engine.ensure()) \(took())") } catch { say("engine FAIL \(error)") }
+        do { say("challenge \(try await m.engine.challenge()) \(took())") } catch { say("challenge FAIL \(error)") }
         for u in (value("-urls") ?? "").split(separator: ",").map(String.init) {
             do { let v = try await m.engine.read(u, fresh: true); let p = Formats.plan(v.json, "best"); say("read \(u) \(took()) | \(v.title) | \(v.qualities.map(\.preset)) | \(p?.streams.map { "\($0.id) \($0.ext) direct=\($0.direct)" } ?? [])") } catch { say("read FAIL \(u) \(took()) \(error)") }
         }

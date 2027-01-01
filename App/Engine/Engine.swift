@@ -58,6 +58,10 @@ final class Engine: @unchecked Sendable {
         return try await t.value
     }
 
+    #if DEBUG
+    func challenge() async throws -> Any { try await ensure(); return try await Engine.call(["op": "challenge", "cache": Engine.caches.path]) }
+    #endif
+
     func version() async -> String { (try? await ensure()) == nil ? "" : ((try? await Engine.call(["op": "version"])) as? String ?? "") }
 
     /// Cookies of a site the person signed in to inside Saqr's browser.
