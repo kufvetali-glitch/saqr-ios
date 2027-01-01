@@ -39,6 +39,7 @@ final class FlowTests: XCTestCase {
     }
 
     /// What the share sheet sends.
+    @available(iOS 16.4, *)
     func testShare() {
         app.launch(); app.open(URL(string: "saqr://add?text=" + (base + "clip.m3u8").addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
         XCTAssert(app.buttons["فيديو داخل الصفحة"].waitForExistence(timeout: 10)); shot("shared")
