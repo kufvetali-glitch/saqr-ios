@@ -31,7 +31,7 @@ final class FlowTests: XCTestCase {
     func testVideo() {
         app.launch(); enter(base + "clip.m3u8")
         XCTAssert(app.buttons["فيديو داخل الصفحة"].waitForExistence(timeout: 5)); app.buttons["فيديو داخل الصفحة"].tap()
-        XCTAssert(app.staticTexts["معلومات الفيديو"].waitForExistence(timeout: 5)); XCTAssert(app.staticTexts["clip"].waitForExistence(timeout: 60)); app.buttons["أفضل جودة"].tap(); shot("video-info") // The window remembers the last choice.
+        XCTAssert(app.staticTexts["معلومات الفيديو"].waitForExistence(timeout: 5)); XCTAssert(app.staticTexts["clip"].waitForExistence(timeout: 60)); app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "أفضل جودة")).firstMatch.tap(); shot("video-info") // The window remembers the last choice.
         app.buttons["بدء التحميل"].tap(); allow()
         XCTAssert(app.staticTexts["اكتمل التحميل"].waitForExistence(timeout: 60)); shot("video-done")
         app.buttons["حفظ في الصور"].firstMatch.tap(); allow(); XCTAssert(app.staticTexts["حُفظ في تطبيق الصور."].waitForExistence(timeout: 10)); shot("photos")
