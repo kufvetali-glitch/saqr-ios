@@ -46,7 +46,7 @@ enum Formats {
         let c = codec(f, "vcodec")
         if ["avc", "h264", "hvc", "hev", "h265"].contains(where: c.hasPrefix) { return true }
         if c.hasPrefix("av01") { return av1 && f.str("ext") != "webm" }
-        return c.isEmpty && f.str("ext") != "webm"
+        return c.isEmpty && ["mp4", "m4v", "mov"].contains(f.str("ext") ?? "mp4") // An AVI or MPEG file says nothing about its codec and never plays.
     }
     private static func usable(_ info: Obj) -> [Obj] {
         var all = info.list("formats")

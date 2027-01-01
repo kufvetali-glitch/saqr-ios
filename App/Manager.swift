@@ -88,6 +88,9 @@ import UserNotifications
     // ---- the queue ----
 
     func pump() {
+        #if DEBUG
+        if Demo.args.contains("-demo") { return }
+        #endif
         var free = settings.maxActive - jobs.filter { $0.state == .active }.count
         for j in jobs.reversed() where j.state == .queued && running[j.id] == nil {
             if !online { if j.stage != .offline { edit(j.id) { $0.stage = .offline } }; continue }

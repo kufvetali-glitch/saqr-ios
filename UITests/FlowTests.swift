@@ -31,11 +31,17 @@ final class FlowTests: XCTestCase {
     func testVideo() {
         app.launch(); enter(base + "clip.m3u8")
         XCTAssert(app.buttons["فيديو داخل الصفحة"].waitForExistence(timeout: 5)); app.buttons["فيديو داخل الصفحة"].tap()
-        XCTAssert(app.staticTexts["معلومات الفيديو"].waitForExistence(timeout: 5)); XCTAssert(app.staticTexts["clip"].waitForExistence(timeout: 60)); shot("video-info")
+        XCTAssert(app.staticTexts["معلومات الفيديو"].waitForExistence(timeout: 5)); XCTAssert(app.staticTexts["clip"].waitForExistence(timeout: 60)); app.buttons["أفضل جودة"].tap(); shot("video-info") // The window remembers the last choice.
         app.buttons["بدء التحميل"].tap(); allow()
         XCTAssert(app.staticTexts["اكتمل التحميل"].waitForExistence(timeout: 60)); shot("video-done")
         app.buttons["حفظ في الصور"].firstMatch.tap(); allow(); XCTAssert(app.staticTexts["حُفظ في تطبيق الصور."].waitForExistence(timeout: 10)); shot("photos")
         app.buttons["فتح"].firstMatch.tap(); sleep(3); shot("player")
+    }
+
+    /// What the share sheet sends.
+    func testShare() {
+        app.launch(); app.open(URL(string: "saqr://add?text=" + (base + "clip.m3u8").addingPercentEncoding(withAllowedCharacters: .alphanumerics)!)!)
+        XCTAssert(app.buttons["فيديو داخل الصفحة"].waitForExistence(timeout: 10)); shot("shared")
     }
 
     func testBackgroundAndMp3() {

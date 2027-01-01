@@ -6,4 +6,4 @@ W=5 shot list; shot row -open row; shot green -chrome 0F3D2E -open row; shot pla
 for w in add progress done delete help about batch; do shot $w -theme light -open $w; done
 for t in 0 1 3; do shot options$t -open options -tab $t; done
 shot file -open file -url https://example.com/files/report.pdf; shot browser -open browser
-xcrun simctl terminate "$D" $B; xcrun simctl launch "$D" $B >/dev/null; sleep 2; xcrun simctl io "$D" screenshot "$O/empty.png"; xcrun simctl openurl "$D" 'saqr://add?text=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQXAC9IVRw'; sleep 12; xcrun simctl io "$D" screenshot "$O/shared-youtube.png"
+xcrun simctl terminate "$D" $B
