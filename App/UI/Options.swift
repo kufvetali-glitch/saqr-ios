@@ -8,7 +8,8 @@ struct OptionsWin: View {
     @EnvironmentObject var act: Act
     @EnvironmentObject var m: Manager
     @State var tab: Int
-    @State private var version = "", busy = false
+    @State private var version = ""
+    @State private var busy = false
 
     var body: some View {
         let s = m.settings

@@ -6,7 +6,10 @@ private let sites = [("يوتيوب", "https://m.youtube.com/"), ("إنستقر�
 
 /// Holds the page, so it survives while the list is open.
 @MainActor final class Web: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
-    @Published var url = "", progress = 1.0, loading = false, failed: String?
+    @Published var url = ""
+    @Published var progress = 1.0
+    @Published var loading = false
+    @Published var failed: String?
     let view: WKWebView
     weak var act: Act?
     private var watch: [NSKeyValueObservation] = []

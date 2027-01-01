@@ -42,7 +42,10 @@ private struct FileWin: View {
     @EnvironmentObject var act: Act
     @EnvironmentObject var m: Manager
     let o: Sheet.Offer
-    @State private var name = "", desc = "", size: Int64 = 0, touched = false
+    @State private var name = ""
+    @State private var desc = ""
+    @State private var size: Int64 = 0
+    @State private var touched = false
     private func add(_ later: Bool) { act.close(); act.added(m.addFile(o.url, name: touched || o.name != nil || size > 0 ? name : nil, ua: o.ua, referrer: o.referrer, cookie: o.cookie, desc: desc, later: later)) }
     var body: some View {
         let c = Category.of(name)
@@ -99,7 +102,11 @@ private struct VideoWin: View {
     @EnvironmentObject var act: Act
     @EnvironmentObject var m: Manager
     let url: String
-    @State private var whole: Bool, info: VideoInfo?, error: String?, detail = "", preset = "best"
+    @State private var whole: Bool
+    @State private var info: VideoInfo?
+    @State private var error: String?
+    @State private var detail = ""
+    @State private var preset = "best"
     init(url: String) { self.url = url; _whole = State(initialValue: Links.isOnlyPlaylist(url)) }
 
     private var options: [(String, String)] {

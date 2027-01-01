@@ -11,10 +11,14 @@ jobs:
     env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
+        id: vendor
         with: { path: Vendor, key: "vendor-${{ hashFiles('Tools/vendor.sh', 'Tools/ffmpeg-parts.sh') }}" }
       - name: Libraries
         run: mkdir -p out && ([ -d Vendor/ffmpeg/iphonesimulator/lib ] || Tools/vendor.sh > out/vendor.log 2>&1 || (tail -60 out/vendor.log; exit 1))
+      - uses: actions/cache/save@v4
+        if: steps.vendor.outputs.cache-hit != 'true'
+        with: { path: Vendor, key: "${{ steps.vendor.outputs.cache-primary-key }}" }
       - name: Project
         run: (which xcodegen || brew install -q xcodegen) && xcodegen -q && xcodebuild -version
       - name: Build for the simulator

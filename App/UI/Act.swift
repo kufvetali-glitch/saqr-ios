@@ -17,12 +17,19 @@ enum Col: CaseIterable { case name, size, status, left, rate, date, desc
 @MainActor final class Act: ObservableObject {
     let m: Manager
     @Published var sheet: (id: Int, what: Sheet)?
-    @Published var browsing = false, browserUsed = false
+    @Published var browsing = false
+    @Published var browserUsed = false
     @Published var visit: String?
     @Published var toast: String?
     @Published var preview: URL?
-    @Published var picked: Set<String> = [], many = false, unfolded: String?
-    @Published var part = Part.all, kind: Category?, sort: Col?, down = false, query: String?
+    @Published var picked: Set<String> = []
+    @Published var many = false
+    @Published var unfolded: String?
+    @Published var part = Part.all
+    @Published var kind: Category?
+    @Published var sort: Col?
+    @Published var down = false
+    @Published var query: String?
     private var n = 0, hush: Task<Void, Never>?
     init(_ m: Manager) { self.m = m }
 
